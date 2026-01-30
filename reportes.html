@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Reporte </title>
+
+<!-- FONT AWESOME -->
+<link rel="stylesheet"
+ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body { font-family: Arial; background:#f4f6f9; margin:0; }
+.header { background:#1e3c72; color:white; padding:15px; }
+.header a { color:white; text-decoration:none; font-size:18px; }
+
+.container { padding:30px; }
+.card { background:white; padding:20px; border-radius:12px; max-width:600px; margin:auto; }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        padding: 20px;
+    }
+    .contenedor {
+        max-width: 650px;
+        margin: auto;
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,.1);
+    }
+    h2 {
+        text-align: center;
+        color: #2c3e50;
+    }
+    label {
+        font-weight: bold;
+        margin-top: 10px;
+        display: block;
+    }
+    input {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+    }
+    button {
+        margin-top: 15px;
+        padding: 10px;
+        width: 48%;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    .btn-consultar {
+        background: #3498db;
+        color: white;
+    }
+    .btn-limpiar {
+        background: #e74c3c;
+        color: white;
+        float: right;
+    }
+    .error {
+        color: red;
+        margin-top: 10px;
+    }
+    .resultado {
+        margin-top: 20px;
+        background: #ecf0f1;
+        padding: 15px;
+        border-radius: 8px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <a href="index.html"><i class="fas fa-arrow-left"></i> Inicio</a>
+</div>
+
+<div class="contenedor">
+
+    <h2>📊 Reporte por Cliente</h2>
+
+    <label>Cédula</label>
+    <input type="text" id="cedula" maxlength="10" required oninput="validarSoloNumeros(this)">
+
+    <label>Nombre del Cliente</label>
+    <input type="text" id="nombre" required oninput="validarSoloLetras(this)">
+
+    <label>Fecha Desde</label>
+    <input type="date" id="fechaDesde" min="1950-01-01" required>
+
+    <label>Fecha Hasta</label>
+    <input type="date" id="fechaHasta" min="1950-01-01" required>
+
+    <button type="button" class="btn-consultar" onclick="consultarReporte()">Consultar</button>
+    <button type="button" class="btn-limpiar" onclick="limpiarFormulario()">Limpiar</button>
+
+
+    <div id="mensaje"></div>
+
+    <!-- RESULTADO -->
+    <div id="resultado" class="resultado" style="display:none;"></div>
+</div>
+
+<script>
+// ================= FECHA MÁXIMA = HOY =================
+const hoy = new Date().toISOString().split("T")[0];
+document.getElementById("fechaDesde").max = hoy;
+document.getElementById("fechaHasta").max = hoy;
+
+// ================= VALIDAR CÉDULA ECUATORIANA =================
+function validarCedulaEcuatoriana(cedula) {
+    if (!/^\d{10}$/.test(cedula)) return false;
+
+    let provincia = parseInt(cedula.substring(0,2));
+    if (provincia < 1 || provincia > 24) return false;
+
+    let suma = 0;
+    for (let i = 0; i < 9; i++) {
+        let dig = parseInt(cedula[i]);
+        if (i % 2 === 0) {
+            dig *= 2;
+            if (dig > 9) dig -= 9;
+        }
+        suma += dig;
+    }
+    let verificador = (10 - (suma % 10)) % 10;
+    return verificador === parseInt(cedula[9]);
+}
+
+// ================= VALIDACIÓN EN TIEMPO REAL =================
+function validarSoloLetras(input) {
+    let mensaje = document.getElementById("mensaje");
+
+    if (/[^A-Za-zÁÉÍÓÚáéíóúñÑ\s]/.test(input.value)) {
+        mensaje.innerHTML = "<div class='error'>❌ El nombre del cliente solo debe contener letras</div>";
+        input.value = input.value.replace(/[^A-Za-zÁÉÍÓÚáéíóúñÑ\s]/g, "");
+    } else {
+        mensaje.innerHTML = "";
+    }
+}
+
+function validarSoloNumeros(input) {
+    let mensaje = document.getElementById("mensaje");
+
+    if (/\D/.test(input.value)) {
+        mensaje.innerHTML = "<div class='error'>❌ La cédula solo debe contener números</div>";
+        input.value = input.value.replace(/\D/g, "");
+    } else {
+        mensaje.innerHTML = "";
+    }
+}
+
+// ================= CONSULTAR REPORTE =================
+function consultarReporte() {
+    let cedula = document.getElementById("cedula").value.trim();
+    let nombre = document.getElementById("nombre").value.trim();
+    let fechaDesde = document.getElementById("fechaDesde").value;
+    let fechaHasta = document.getElementById("fechaHasta").value;
+    let mensaje = document.getElementById("mensaje");
+    let resultado = document.getElementById("resultado");
+
+    mensaje.innerHTML = "";
+    resultado.style.display = "none";
+
+    if (!cedula || !nombre || !fechaDesde || !fechaHasta) {
+        mensaje.innerHTML = "<div class='error'>❌ Todos los campos son obligatorios</div>";
+        return;
+    }
+
+    if (!validarCedulaEcuatoriana(cedula)) {
+        mensaje.innerHTML = "<div class='error'>❌ Cédula ecuatoriana inválida</div>";
+        return;
+    }
+
+    if (!fechaDesde || !fechaHasta) {
+        mensaje.innerHTML = "<div class='error'>❌ Debe seleccionar ambas fechas</div>";
+        return;
+    }
+
+    if (fechaDesde > fechaHasta) {
+        mensaje.innerHTML = "<div class='error'>❌ La fecha desde no puede ser mayor</div>";
+        return;
+    }
+
+    // ===== RESULTADO SIMULADO =====
+    resultado.innerHTML = `
+        <h3>✅ Resultado del Reporte</h3>
+        <p><strong>Cédula:</strong> ${cedula}</p>
+        <p><strong>Cliente:</strong> ${nombre}</p>
+        <p><strong>Periodo:</strong> ${fechaDesde} a ${fechaHasta}</p>
+        <p><strong>Total Facturado:</strong> $800.00</p>
+        <p><strong>Total Pagado:</strong> $500.00</p>
+        <p><strong>Saldo Pendiente:</strong> $300.00</p>
+    `;
+    resultado.style.display = "block";
+}
+
+// ================= LIMPIAR =================
+function limpiarFormulario() {
+    document.getElementById("cedula").value = "";
+    document.getElementById("nombre").value = "";
+    document.getElementById("fechaDesde").value = "";
+    document.getElementById("fechaHasta").value = "";
+    document.getElementById("mensaje").innerHTML = "";
+    document.getElementById("resultado").style.display = "none";
+}
+</script>
+
+</body>
+</html>

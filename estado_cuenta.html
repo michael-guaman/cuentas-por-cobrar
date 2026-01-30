@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Estado de Cuenta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        .header {
+            background: #1e3c72;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .header a {
+            color: white;
+            margin-right: 15px;
+            font-size: 20px;
+            text-decoration: none;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .datos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #1e3c72;
+            color: white;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background: #16305a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        table th {
+            background: #1e3c72;
+            color: white;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 18px;
+            margin-top: 15px;
+            color: #1e3c72;
+            font-weight: bold;
+        }
+
+        .acciones {
+            margin-top: 15px;
+            text-align: right;
+        }
+
+        .oculto {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <a href="index.html">
+        <i class="fas fa-arrow-left"></i> Inicio
+    </a>
+</div>
+
+<div class="container">
+
+    <h2><i class="fas fa-file-alt"></i> Estado de Cuenta</h2>
+
+    <!-- FORMULARIO -->
+    <div class="card">
+        <h3>Consulta de Cliente</h3>
+
+        <div class="datos">
+            <input type="text" id="cliente" placeholder="Nombre del cliente">
+            <input type="text" id="cedula" placeholder="Cédula / RUC">
+            <input type="text" id="telefono" placeholder="Teléfono">
+            <input type="email" id="correo" placeholder="Correo electrónico">
+        </div>
+
+        <br>
+        <button onclick="consultar()">Consultar</button>
+        <button onclick="limpiar()">Nueva Consulta</button>
+    </div>
+
+    <!-- RESULTADO -->
+    <div id="resultado" class="oculto">
+
+        <div class="card">
+            <h3>Datos del Cliente</h3>
+            <div class="datos">
+                <div><b>Cliente:</b> <span id="rCliente"></span></div>
+                <div><b>Cédula / RUC:</b> <span id="rCedula"></span></div>
+                <div><b>Teléfono:</b> <span id="rTelefono"></span></div>
+                <div><b>Correo:</b> <span id="rCorreo"></span></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Detalle de Movimientos</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Documento</th>
+                        <th>Descripción</th>
+                        <th>Cargo</th>
+                        <th>Abono</th>
+                        <th>Saldo</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla">
+                    <!-- Datos simulados -->
+                </tbody>
+            </table>
+
+            <div class="total">
+                Saldo Total Pendiente: $<span id="saldoFinal"></span>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function consultar() {
+        document.getElementById("resultado").classList.remove("oculto");
+
+        document.getElementById("rCliente").innerText = cliente.value;
+        document.getElementById("rCedula").innerText = cedula.value;
+        document.getElementById("rTelefono").innerText = telefono.value;
+        document.getElementById("rCorreo").innerText = correo.value;
+
+        // Simulación de movimientos
+        document.getElementById("tabla").innerHTML = `
+            <tr>
+                <td>05/01/2026</td>
+                <td>FAC-001</td>
+                <td>Venta de productos</td>
+                <td>$200.00</td>
+                <td>-</td>
+                <td>$200.00</td>
+            </tr>
+            <tr>
+                <td>15/01/2026</td>
+                <td>PAG-010</td>
+                <td>Pago parcial</td>
+                <td>-</td>
+                <td>$80.00</td>
+                <td>$120.00</td>
+            </tr>
+        `;
+
+        document.getElementById("saldoFinal").innerText = "120.00";
+    }
+
+    function limpiar() {
+        document.getElementById("cliente").value = "";
+        document.getElementById("cedula").value = "";
+        document.getElementById("telefono").value = "";
+        document.getElementById("correo").value = "";
+
+        document.getElementById("resultado").classList.add("oculto");
+    }
+</script>
+
+</body>
+</html>
+

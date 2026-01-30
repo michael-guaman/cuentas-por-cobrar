@@ -1,0 +1,128 @@
+!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Clientes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body{
+    font-family:Arial;
+    background:#f4f6f9;
+    margin:0;
+}
+
+.header{
+    background:#1e3c72;
+    color:white;
+    padding:15px;
+    display:flex;
+    align-items:center;
+}
+
+.header a{
+    color:white;
+    margin-right:15px;
+    font-size:20px;
+    text-decoration:none;
+}
+
+.container{
+    display:flex;
+    justify-content:center;
+    margin-top:40px;
+}
+
+.form-box{
+    background:white;
+    padding:20px;
+    width:460px;
+    border-radius:10px;
+    box-shadow:0 4px 10px rgba(0,0,0,.1);
+}
+
+h2{
+    text-align:center;
+    color:#1e3c72;
+}
+
+h4{
+    margin-top:15px;
+    font-size:14px;
+    color:#555;
+}
+
+input, select, textarea{
+    width:100%;
+    padding:7px;
+    margin:5px 0;
+    font-size:13px;
+}
+
+textarea{
+    resize:none;
+    height:60px;
+}
+
+button{
+    margin-top:15px;
+    background:#1e3c72;
+    color:white;
+    border:none;
+    padding:10px;
+    width:100%;
+    border-radius:5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <a href="index.html">
+        <i class="fas fa-arrow-left"></i> Inicio
+    </a>
+</div>
+
+<div class="container">
+<div class="form-box">
+
+<h2>👤 Registro de Clientes</h2>
+
+<h4>Datos del Cliente</h4>
+<input placeholder="Código del cliente">
+<input placeholder="Nombre / Razón social">
+<input placeholder="Cédula / RUC">
+
+<h4>Información de Contacto</h4>
+<input placeholder="Teléfono">
+<input placeholder="Correo electrónico">
+<textarea placeholder="Dirección"></textarea>
+
+<h4>Condiciones Comerciales</h4>
+<select>
+    <option>Crédito</option>
+    <option>Contado</option>
+</select>
+
+<input placeholder="Plazo de crédito (días)">
+<input placeholder="Límite de crédito">
+
+<h4>Estado</h4>
+<select>
+    <option>Activo</option>
+    <option>Inactivo</option>
+</select>
+
+<h4>Control</h4>
+<input placeholder="Registrado por">
+<label>Fecha de registro</label>
+<input type="date">
+
+<button onclick="guardarCliente()">Guardar Cliente</button>
+
+</div>
+</div>
+
+</body>
+</html>

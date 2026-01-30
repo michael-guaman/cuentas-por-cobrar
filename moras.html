@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Moras</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body { font-family: Arial; background:#f4f6f9; margin:0; }
+.header { background:#1e3c72; color:white; padding:15px; }
+.header a { color:white; text-decoration:none; font-size:18px; }
+
+.container { padding:30px; }
+.card {
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    max-width:600px;
+    margin:auto;
+}
+
+input {
+    width:100%;
+    padding:8px;
+    margin-bottom:10px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button {
+    background:#1e3c72;
+    color:white;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    margin-right:10px;
+}
+
+.error { color:red; font-weight:bold; }
+.resultado { color:#1e3c72; font-weight:bold; margin-top:10px; }
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <a href="index.html"><i class="fas fa-arrow-left"></i> Inicio</a>
+</div>
+
+<div class="container">
+<div class="card">
+    <h2><i class="fas fa-clock"></i> Cálculo de Mora</h2>
+
+    <div id="mensaje"></div>
+
+    <form id="formMora">
+
+        <!-- CAMPO ALFABÉTICO -->
+        <input type="text" id="cliente" placeholder="Nombre del cliente"
+               oninput="soloLetras(this)">
+
+        <!-- CAMPOS NUMÉRICOS -->
+        <input type="text" id="monto" placeholder="Monto adeudado"
+               oninput="soloNumeros(this)">
+
+        <input type="text" id="dias" placeholder="Días vencidos"
+               oninput="soloNumeros(this)">
+
+        <input type="text" id="porcentaje" placeholder="Porcentaje de mora (%)"
+               oninput="soloNumeros(this)">
+
+        <button type="button" onclick="validarMora()">Calcular</button>
+        <button type="button" onclick="limpiar()">Nueva orden</button>
+    </form>
+
+    <div id="resultado" class="resultado"></div>
+</div>
+</div>
+
+<script>
+/* ===== VALIDACIÓN EN TIEMPO REAL CON MENSAJE ===== */
+function soloLetras(input) {
+    let mensaje = document.getElementById("mensaje");
+    if (/[^A-Za-zÁÉÍÓÚáéíóúÑñ\s]/.test(input.value)) {
+        mensaje.innerHTML = "<div class='error'>❌ El nombre solo debe contener letras</div>";
+        input.value = input.value.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñ\s]/g, '');
+    } else {
+        mensaje.innerHTML = "";
+    }
+}
+
+function soloNumeros(input) {
+    let mensaje = document.getElementById("mensaje");
+    if (/[^0-9.]/.test(input.value)) {
+        mensaje.innerHTML = "<div class='error'>❌ Este campo solo permite números</div>";
+        input.value = input.value.replace(/[^0-9.]/g, '');
+    } else {
+        mensaje.innerHTML = "";
+    }
+}
+
+/* ===== VALIDACIÓN AL PRESIONAR BOTÓN ===== */
+function validarMora() {
+    let cliente = document.getElementById("cliente").value.trim();
+    let monto = document.getElementById("monto").value.trim();
+    let dias = document.getElementById("dias").value.trim();
+    let porcentaje = document.getElementById("porcentaje").value.trim();
+    let mensaje = document.getElementById("mensaje");
+    let resultado = document.getElementById("resultado");
+
+    mensaje.innerHTML = "";
+    resultado.innerHTML = "";
+
+    if (!cliente || !monto || !dias || !porcentaje) {
+        mensaje.innerHTML = "<div class='error'>❌ Todos los campos son obligatorios</div>";
+        return;
+    }
+
+    if (isNaN(monto) || isNaN(dias) || isNaN(porcentaje)) {
+        mensaje.innerHTML = "<div class='error'>❌ Los campos numéricos solo deben contener números</div>";
+        return;
+    }
+
+    if (monto <= 0 || dias <= 0 || porcentaje <= 0) {
+        mensaje.innerHTML = "<div class='error'>❌ Los valores deben ser mayores a cero</div>";
+        return;
+    }
+
+    let mora = (monto * (porcentaje / 100) * dias).toFixed(2);
+    resultado.innerHTML = `✅ Mora calculada para <b>${cliente}</b>: $${mora}`;
+}
+
+/* ===== LIMPIAR ===== */
+function limpiar() {
+    document.getElementById("formMora").reset();
+    document.getElementById("mensaje").innerHTML = "";
+    document.getElementById("resultado").innerHTML = "";
+    document.getElementById("cliente").focus();
+}
+</script>
+
+</body>
+</html>

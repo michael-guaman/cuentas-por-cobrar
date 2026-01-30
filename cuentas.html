@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Cuentas por Cobrar</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body{
+    font-family:Arial;
+    background:#f4f6f9;
+    margin:0;
+}
+
+.header{
+    background:#1e3c72;
+    color:white;
+    padding:15px;
+    display:flex;
+    align-items:center;
+}
+
+.header a{
+    color:white;
+    margin-right:15px;
+    font-size:20px;
+    text-decoration:none;
+}
+
+.container{
+    display:flex;
+    justify-content:center;
+    margin-top:40px;
+}
+
+.form-box{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    width:420px;
+    box-shadow:0 4px 10px rgba(0,0,0,.1);
+}
+
+h2{
+    text-align:center;
+    color:#1e3c72;
+}
+
+h4{
+    margin-top:15px;
+    font-size:14px;
+    color:#555;
+}
+
+input,select{
+    width:100%;
+    padding:7px;
+    margin:5px 0;
+    font-size:13px;
+}
+
+button{
+    margin-top:15px;
+    background:#1e3c72;
+    color:white;
+    border:none;
+    padding:10px;
+    width:100%;
+    border-radius:5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<a href="index.html"><i class="fas fa-arrow-left"></i> Inicio</a>
+</div>
+
+<div class="container">
+<div class="form-box">
+
+<h2>📄 Cuentas por Cobrar</h2>
+
+<h4>Datos del Cliente</h4>
+<input placeholder="Código del cliente">
+<input placeholder="Nombre / Razón social">
+<input placeholder="Cédula / RUC">
+
+<h4>Factura</h4>
+<input placeholder="Número de factura">
+<input type="date">
+<input type="date">
+<input placeholder="Concepto">
+
+<h4>Valores</h4>
+<input placeholder="Total facturado">
+<input placeholder="Saldo pendiente">
+
+<button>Guardar</button>
+
+</div>
+</div>
+
+</body>
+</html>
