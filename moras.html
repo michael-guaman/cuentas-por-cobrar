@@ -50,95 +50,87 @@ button {
 
 <div class="container">
 <div class="card">
-    <h2><i class="fas fa-clock"></i> Cálculo de Mora</h2>
+<h2><i class="fas fa-clock"></i> Cálculo de Mora</h2>
 
-    <div id="mensaje"></div>
+<div id="mensaje"></div>
 
-    <form id="formMora">
+<!-- CONSULTA -->
+<input type="text" id="cedula" placeholder="Cédula del cliente">
+<button onclick="consultar()">Consultar</button>
 
-        <!-- CAMPO ALFABÉTICO -->
-        <input type="text" id="cliente" placeholder="Nombre del cliente"
-               oninput="soloLetras(this)">
+<hr>
 
-        <!-- CAMPOS NUMÉRICOS -->
-        <input type="text" id="monto" placeholder="Monto adeudado"
-               oninput="soloNumeros(this)">
+<!-- DATOS AUTOMÁTICOS -->
+<input type="text" id="cliente" placeholder="Nombre del cliente" readonly>
+<input type="text" id="monto" placeholder="Monto adeudado" readonly>
+<input type="text" id="dias" placeholder="Días vencidos" readonly>
+<input type="text" id="porcentaje" placeholder="Porcentaje de mora (%)" readonly>
 
-        <input type="text" id="dias" placeholder="Días vencidos"
-               oninput="soloNumeros(this)">
+<button onclick="calcular()">Calcular Mora</button>
+<button onclick="limpiar()">Nueva consulta</button>
 
-        <input type="text" id="porcentaje" placeholder="Porcentaje de mora (%)"
-               oninput="soloNumeros(this)">
-
-        <button type="button" onclick="validarMora()">Calcular</button>
-        <button type="button" onclick="limpiar()">Nueva orden</button>
-    </form>
-
-    <div id="resultado" class="resultado"></div>
+<div id="resultado" class="resultado"></div>
 </div>
 </div>
 
 <script>
-/* ===== VALIDACIÓN EN TIEMPO REAL CON MENSAJE ===== */
-function soloLetras(input) {
+function consultar(){
+    let cedula = document.getElementById("cedula").value.trim();
     let mensaje = document.getElementById("mensaje");
-    if (/[^A-Za-zÁÉÍÓÚáéíóúÑñ\s]/.test(input.value)) {
-        mensaje.innerHTML = "<div class='error'>❌ El nombre solo debe contener letras</div>";
-        input.value = input.value.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñ\s]/g, '');
-    } else {
-        mensaje.innerHTML = "";
-    }
-}
-
-function soloNumeros(input) {
-    let mensaje = document.getElementById("mensaje");
-    if (/[^0-9.]/.test(input.value)) {
-        mensaje.innerHTML = "<div class='error'>❌ Este campo solo permite números</div>";
-        input.value = input.value.replace(/[^0-9.]/g, '');
-    } else {
-        mensaje.innerHTML = "";
-    }
-}
-
-/* ===== VALIDACIÓN AL PRESIONAR BOTÓN ===== */
-function validarMora() {
-    let cliente = document.getElementById("cliente").value.trim();
-    let monto = document.getElementById("monto").value.trim();
-    let dias = document.getElementById("dias").value.trim();
-    let porcentaje = document.getElementById("porcentaje").value.trim();
-    let mensaje = document.getElementById("mensaje");
-    let resultado = document.getElementById("resultado");
 
     mensaje.innerHTML = "";
-    resultado.innerHTML = "";
 
-    if (!cliente || !monto || !dias || !porcentaje) {
-        mensaje.innerHTML = "<div class='error'>❌ Todos los campos son obligatorios</div>";
+    if(!cedula){
+        mensaje.innerHTML = "<div class='error'>❌ Ingrese la cédula</div>";
         return;
     }
 
-    if (isNaN(monto) || isNaN(dias) || isNaN(porcentaje)) {
-        mensaje.innerHTML = "<div class='error'>❌ Los campos numéricos solo deben contener números</div>";
-        return;
-    }
+    let formData = new FormData();
+    formData.append("cedula", cedula);
 
-    if (monto <= 0 || dias <= 0 || porcentaje <= 0) {
-        mensaje.innerHTML = "<div class='error'>❌ Los valores deben ser mayores a cero</div>";
-        return;
-    }
+    fetch("buscar_mora.php", {
+        method:"POST",
+        body:formData
+    })
+    .then(r => r.json())
+    .then(data => {
+        if(data.error){
+            mensaje.innerHTML = `<div class='error'>❌ ${data.error}</div>`;
+            return;
+        }
 
-    let mora = (monto * (porcentaje / 100) * dias).toFixed(2);
-    resultado.innerHTML = `✅ Mora calculada para <b>${cliente}</b>: $${mora}`;
+        document.getElementById("cliente").value = data.cliente;
+        document.getElementById("monto").value = data.monto;
+        document.getElementById("dias").value = data.dias;
+        document.getElementById("porcentaje").value = data.porcentaje;
+    });
 }
 
-/* ===== LIMPIAR ===== */
-function limpiar() {
-    document.getElementById("formMora").reset();
+function calcular(){
+    let monto = parseFloat(document.getElementById("monto").value);
+    let dias = parseFloat(document.getElementById("dias").value);
+    let porcentaje = parseFloat(document.getElementById("porcentaje").value);
+    let cliente = document.getElementById("cliente").value;
+
+    if(!cliente){
+        document.getElementById("mensaje").innerHTML =
+        "<div class='error'>❌ Consulte primero la cédula</div>";
+        return;
+    }
+
+    let mora = (monto * (porcentaje/100) * dias).toFixed(2);
+    document.getElementById("resultado").innerHTML =
+    `✅ Mora de <b>${cliente}</b>: $${mora}`;
+}
+
+function limpiar(){
+    document.querySelectorAll("input").forEach(i => i.value = "");
     document.getElementById("mensaje").innerHTML = "";
     document.getElementById("resultado").innerHTML = "";
-    document.getElementById("cliente").focus();
+    document.getElementById("cedula").focus();
 }
 </script>
 
 </body>
 </html>
+

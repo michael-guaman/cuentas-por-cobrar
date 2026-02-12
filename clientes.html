@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -52,7 +52,7 @@ h4{
     color:#555;
 }
 
-input, select, textarea{
+input, textarea{
     width:100%;
     padding:7px;
     margin:5px 0;
@@ -64,14 +64,24 @@ textarea{
     height:60px;
 }
 
-button{
+.botones{
+    display:flex;
+    gap:10px;
     margin-top:15px;
+}
+
+button{
     background:#1e3c72;
     color:white;
     border:none;
     padding:10px;
     width:100%;
     border-radius:5px;
+    cursor:pointer;
+}
+
+button.reset{
+    background:#6c757d;
 }
 </style>
 </head>
@@ -90,39 +100,40 @@ button{
 <h2>👤 Registro de Clientes</h2>
 
 <h4>Datos del Cliente</h4>
-<input placeholder="Código del cliente">
-<input placeholder="Nombre / Razón social">
-<input placeholder="Cédula / RUC">
+<input type="text" name="nombre" placeholder="Nombre / Razón social" required>
+<input type="text" name="cedula" placeholder="Cédula / RUC" required>
 
 <h4>Información de Contacto</h4>
-<input placeholder="Teléfono">
-<input placeholder="Correo electrónico">
-<textarea placeholder="Dirección"></textarea>
+<input type="text" name="telefono" placeholder="Teléfono">
+<input type="email" name="correo" placeholder="Correo electrónico">
+<textarea name="direccion" placeholder="Dirección"></textarea>
 
-<h4>Condiciones Comerciales</h4>
-<select>
-    <option>Crédito</option>
-    <option>Contado</option>
-</select>
+<h4>Fecha de Registro</h4>
+<input type="date" name="fecha_registro" id="fecha" required>
 
-<input placeholder="Plazo de crédito (días)">
-<input placeholder="Límite de crédito">
+<div class="botones">
+    <button type="submit">
+        <i class="fas fa-save"></i> Guardar Cliente
+    </button>
 
-<h4>Estado</h4>
-<select>
-    <option>Activo</option>
-    <option>Inactivo</option>
-</select>
+    <button type="reset" class="reset">
+        <i class="fas fa-eraser"></i> Limpiar
+    </button>
+</div>
 
-<h4>Control</h4>
-<input placeholder="Registrado por">
-<label>Fecha de registro</label>
-<input type="date">
-
-<button onclick="guardarCliente()">Guardar Cliente</button>
+</form>
 
 </div>
 </div>
+
+<script>
+// 🔒 Validar que no se pueda elegir una fecha pasada
+const hoy = new Date().toISOString().split("T")[0];
+document.getElementById("fecha").setAttribute("min", hoy);
+
+// Opcional: poner automáticamente la fecha actual
+document.getElementById("fecha").value = hoy;
+</script>
 
 </body>
 </html>

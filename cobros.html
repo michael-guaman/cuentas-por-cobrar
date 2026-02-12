@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Cobros</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body { font-family: Arial; background:#f4f6f9; margin:0; }
+
+.header {
+    background:#1e3c72;
+    color:white;
+    padding:15px;
+}
+.header a {
+    color:white;
+    text-decoration:none;
+    font-size:18px;
+}
+
+.container { padding:30px; }
+
+.card {
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    max-width:600px;
+    margin:auto;
+    box-shadow:0 8px 20px rgba(0,0,0,.1);
+}
+
+input, select {
+    width:100%;
+    padding:8px;
+    margin-bottom:10px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button {
+    background:#1e3c72;
+    color:white;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    width:100%;
+}
+
+.error { color:red; font-weight:bold; }
+.exito { color:green; font-weight:bold; }
+
+.transaccion-box{
+    background:#eef2f7;
+    padding:10px;
+    border-radius:8px;
+    margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <a href="index.html"><i class="fas fa-arrow-left"></i> Inicio</a>
+</div>
+
+<div class="container">
+<div class="card">
+
+<h2><i class="fas fa-money-bill-wave"></i> Registro de Cobros</h2>
+
+<div id="mensaje"></div>
+
+<form id="formPago">
+
+<input type="text" id="cliente" placeholder="Nombre del cliente"
+       oninput="soloLetras(this)">
+
+<input type="text" id="cedula" placeholder="Cédula / RUC"
+       oninput="soloNumeros(this); asignarFactura()">
+
+<input type="text" id="factura" placeholder="Factura" readonly>
+
+<input type="text" id="monto" placeholder="Monto pagado"
+       oninput="soloNumeros(this)">
+
+<select id="forma" onchange="mostrarTransaccion()">
+    <option value="">Forma de pago</option>
+    <option>Efectivo</option>
+    <option>Transferencia</option>
+    <option>Cheque</option>
+</select>
+
+<!-- Aquí aparece la transacción dinámica -->
+<div id="transaccionContainer"></div>
+
+<input type="date" id="fecha" min="1950-01-01">
+
+<button type="button" onclick="validarPago()">Registrar Pago</button>
+
+</form>
+
+</div>
+</div>
+
+<script>
+
+// ================= VALIDACIONES =================
+function soloLetras(input){
+    input.value = input.value.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñ\s]/g,'');
+}
+
+function soloNumeros(input){
+    input.value = input.value.replace(/[^0-9.]/g,'');
+}
+
+// ================= FACTURA AUTOMÁTICA =================
+function generarFacturaPorCliente(cedula){
+    let facturas = JSON.parse(localStorage.getItem("facturas")) || {};
+    facturas[cedula] = (facturas[cedula] || 0) + 1;
+    localStorage.setItem("facturas", JSON.stringify(facturas));
+    return "FAC-" + cedula + "-" + facturas[cedula];
+}
+
+function asignarFactura(){
+    let cedula = document.getElementById("cedula").value.trim();
+    if(cedula.length === 10){
+        document.getElementById("factura").value = generarFacturaPorCliente(cedula);
+    } else {
+        document.getElementById("factura").value = "";
+    }
+}
+
+// ================= MOSTRAR TRANSACCIÓN SEGÚN FORMA =================
+function mostrarTransaccion(){
+    let forma = document.getElementById("forma").value;
+    let contenedor = document.getElementById("transaccionContainer");
+    contenedor.innerHTML = "";
+
+    if(forma === "Efectivo"){
+        contenedor.innerHTML = `
+            <div class="transaccion-box">
+                <label>Número de recibo</label>
+                <input type="text" id="transaccion" readonly>
+            </div>`;
+        document.getElementById("transaccion").value =
+            "REC-" + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    if(forma === "Transferencia"){
+        contenedor.innerHTML = `
+            <div class="transaccion-box">
+                <label>Código de transferencia</label>
+                <input type="text" id="transaccion" readonly>
+            </div>`;
+        document.getElementById("transaccion").value =
+            "TRF-" + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    if(forma === "Cheque"){
+        contenedor.innerHTML = `
+            <div class="transaccion-box">
+                <label>Número de cheque</label>
+                <input type="text" id="transaccion" readonly>
+            </div>`;
+        document.getElementById("transaccion").value =
+            "CHQ-" + Math.floor(100000 + Math.random() * 900000);
+    }
+}
+
+// ================= REGISTRO =================
+function validarPago(){
+    let cliente = document.getElementById("cliente").value.trim();
+    let cedula = document.getElementById("cedula").value.trim();
+    let factura = document.getElementById("factura").value.trim();
+    let monto = document.getElementById("monto").value.trim();
+    let forma = document.getElementById("forma").value;
+    let fecha = document.getElementById("fecha").value;
+    let transaccionInput = document.getElementById("transaccion");
+    let mensaje = document.getElementById("mensaje");
+
+    mensaje.innerHTML = "";
+
+    if(!cliente || !cedula || !factura || !monto || !forma || !fecha || !transaccionInput){
+        mensaje.innerHTML = "<div class='error'>❌ Todos los campos son obligatorios</div>";
+        return;
+    }
+
+    let transaccion = transaccionInput.value;
+
+    let pago = {
+        cliente,
+        cedula,
+        factura,
+        monto,
+        forma,
+        fecha,
+        transaccion
+    };
+
+    let pagos = JSON.parse(localStorage.getItem("pagos")) || [];
+    pagos.push(pago);
+    localStorage.setItem("pagos", JSON.stringify(pagos));
+
+    mensaje.innerHTML = `
+        <div class="exito">
+            ✅ Pago registrado correctamente<br>
+            <b>Transacción:</b> ${transaccion}
+        </div>`;
+
+    document.getElementById("formPago").reset();
+    document.getElementById("transaccionContainer").innerHTML = "";
+}
+
+</script>
+
+</body>
+</html>
