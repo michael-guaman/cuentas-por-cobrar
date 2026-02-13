@@ -148,25 +148,27 @@ td{
 
 <script>
 
-const datos = [
-    {cliente:"Carlos Mendoza", cedula:"0325896545", factura:"F001", fecha:"01/02/2026", vencimiento:"10/02/2026", monto:150, estado:"pendiente"},
-    {cliente:"Laura Torres", cedula:"0325896585", factura:"F002", fecha:"02/02/2026", vencimiento:"12/02/2026", monto:200, estado:"pagado"},
-    {cliente:"José Ramírez", cedula:"0325896625", factura:"F003", fecha:"25/01/2026", vencimiento:"05/02/2026", monto:320, estado:"vencido"}
-];
-
-function mostrarReporte(tipo){
-
+async function cargarDatos(tipo = 'total', inicio = '', fin = '') {
     const tabla = document.getElementById("tablaBody");
     const totalDiv = document.getElementById("totalGeneral");
     const totalSpan = document.getElementById("totalMonto");
+    
+    tabla.innerHTML = "<tr><td colspan='7'>Cargando datos...</td></tr>";
 
-    tabla.innerHTML = "";
-    let total = 0;
+    try {
+        const respuesta = await fetch(`obtener_reporte.php?tipo=${tipo}&inicio=${inicio}&fin=${fin}`);
+        const datos = await respuesta.json();
 
-    datos.forEach(dato => {
+        tabla.innerHTML = "";
+        let total = 0;
 
-        if(tipo === "total" || dato.estado === tipo){
+        if (datos.length === 0) {
+            tabla.innerHTML = "<tr><td colspan='7'>No se encontraron registros</td></tr>";
+            totalDiv.style.display = "none";
+            return;
+        }
 
+        datos.forEach(dato => {
             tabla.innerHTML += `
                 <tr>
                     <td>${dato.cliente}</td>
@@ -174,83 +176,42 @@ function mostrarReporte(tipo){
                     <td>${dato.factura}</td>
                     <td>${dato.fecha}</td>
                     <td>${dato.vencimiento}</td>
-                    <td>$${dato.monto}</td>
+                    <td>$${dato.monto.toFixed(2)}</td>
                     <td class="${dato.estado}">
                         ${dato.estado.charAt(0).toUpperCase() + dato.estado.slice(1)}
                     </td>
                 </tr>
             `;
+            total += dato.monto;
+        });
 
-            if(tipo === "total"){
-                total += dato.monto;
-            }
-        }
-
-    });
-
-    if(tipo === "total"){
-        totalSpan.textContent = total;
+        totalSpan.textContent = total.toFixed(2);
         totalDiv.style.display = "block";
-    } else {
-        totalDiv.style.display = "none";
+
+    } catch (error) {
+        console.error("Error al cargar reporte:", error);
+        tabla.innerHTML = "<tr><td colspan='7'>Error al conectar con el servidor</td></tr>";
     }
 }
 
-function filtrarPorFecha(){
+// Funciones de los botones
+function mostrarReporte(tipo) {
+    cargarDatos(tipo);
+}
 
+function filtrarPorFecha() {
     const inicio = document.getElementById("fechaInicio").value;
     const fin = document.getElementById("fechaFin").value;
 
-    if(!inicio || !fin){
+    if (!inicio || !fin) {
         alert("Seleccione ambas fechas");
         return;
     }
-
-    const tabla = document.getElementById("tablaBody");
-    const totalDiv = document.getElementById("totalGeneral");
-    const totalSpan = document.getElementById("totalMonto");
-
-    tabla.innerHTML = "";
-    let total = 0;
-
-    datos.forEach(dato => {
-
-        // Convertimos fechas
-        let fechaDato = convertirFecha(dato.fecha);
-
-        if(fechaDato >= new Date(inicio) && 
-           fechaDato <= new Date(fin) &&
-           (dato.estado === "pendiente" || dato.estado === "vencido")){
-
-            tabla.innerHTML += `
-                <tr>
-                    <td>${dato.cliente}</td>
-                    <td>${dato.cedula}</td>
-                    <td>${dato.factura}</td>
-                    <td>${dato.fecha}</td>
-                    <td>${dato.vencimiento}</td>
-                    <td>$${dato.monto}</td>
-                    <td class="${dato.estado}">
-                        ${dato.estado.charAt(0).toUpperCase() + dato.estado.slice(1)}
-                    </td>
-                </tr>
-            `;
-
-            total += dato.monto;
-        }
-
-    });
-
-    totalSpan.textContent = total;
-    totalDiv.style.display = "block";
+    cargarDatos('total', inicio, fin);
 }
 
-function convertirFecha(fechaTexto){
-    const partes = fechaTexto.split("/");
-    return new Date(partes[2], partes[1] - 1, partes[0]);
-}
-
-mostrarReporte('total');
+// Cargar por defecto al abrir
+cargarDatos('total');
 
 </script>
 

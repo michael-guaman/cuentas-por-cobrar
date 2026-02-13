@@ -99,31 +99,31 @@ button.reset{
 
 <h2>👤 Registro de Clientes</h2>
 
-<h4>Datos del Cliente</h4>
-<input type="text" name="nombre" placeholder="Nombre / Razón social" required>
-<input type="text" name="cedula" placeholder="Cédula / RUC" required>
+<form action="guardar_cliente.php" method="POST">
 
-<h4>Información de Contacto</h4>
-<input type="text" name="telefono" placeholder="Teléfono">
-<input type="email" name="correo" placeholder="Correo electrónico">
-<textarea name="direccion" placeholder="Dirección"></textarea>
+    <h4>Datos del Cliente</h4>
+    <input type="text" name="nombre" placeholder="Nombre / Razón social" required>
+    <input type="text" name="cedula" placeholder="Cedula / RUC" required>
 
-<h4>Fecha de Registro</h4>
-<input type="date" name="fecha_registro" id="fecha" required>
+    <h4>Información de Contacto</h4>
+    <input type="text" name="telefono" placeholder="Telefono">
+    <input type="email" name="correo" placeholder="Correo electronico">
+    <textarea name="direccion" placeholder="Direccion"></textarea>
 
-<div class="botones">
-    <button type="submit">
-        <i class="fas fa-save"></i> Guardar Cliente
-    </button>
+    <h4>Fecha de Registro</h4>
+    <input type="date" name="fecha_registro" id="fecha" required>
 
-    <button type="reset" class="reset">
-        <i class="fas fa-eraser"></i> Limpiar
-    </button>
-</div>
+    <div class="botones">
+        <button type="submit" name="enviar">
+            <i class="fas fa-save"></i> Guardar Cliente
+        </button>
 
-</form>
+        <button type="reset" class="reset">
+            <i class="fas fa-eraser"></i> Limpiar
+        </button>
+    </div>
 
-</div>
+</form> </div>
 </div>
 
 <script>

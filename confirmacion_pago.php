@@ -105,27 +105,37 @@ button:hover{
 </div>
 
 <script>
-// MISMA LÓGICA ORIGINAL
-const codigosValidos = ["TRX45892134","ABC12345","PAGO999"];
-
 function verificar(){
-let codigo=document.getElementById("codigo").value.trim();
-let resultado=document.getElementById("resultado");
+    let codigo = document.getElementById("codigo").value.trim();
+    let resultado = document.getElementById("resultado");
 
-if(codigosValidos.includes(codigo)){
-resultado.style.color="green";
-resultado.innerText="✅ Transferencia confirmada";
-}else{
-resultado.style.color="red";
-resultado.innerText="❌ Código inválido o pago no registrado";
-}
-}
+    if(!codigo) {
+        resultado.style.color="orange";
+        resultado.innerText="⚠️ Ingrese un código";
+        return;
+    }
 
-// NUEVO: LIMPIAR PARA OTRA CONSULTA
-function limpiar(){
-document.getElementById("codigo").value="";
-document.getElementById("resultado").innerText="";
-document.getElementById("codigo").focus();
+    let fd = new FormData();
+    fd.append("codigo", codigo);
+
+    fetch("verificar_transaccion.php", {
+        method: "POST",
+        body: fd
+    })
+    .then(r => r.json())
+    .then(data => {
+        if(data.valido){
+            resultado.style.color="green";
+            resultado.innerText = data.mensaje;
+        } else {
+            resultado.style.color="red";
+            resultado.innerText = data.mensaje;
+        }
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        resultado.innerText = "Error al conectar con el servidor";
+    });
 }
 </script>
 

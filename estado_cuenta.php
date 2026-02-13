@@ -174,73 +174,89 @@ Total a pagar hoy: $<span id="totalPagar"></span>
 
 <script>
 
-function consultar(){
+function consultar() {
+    let cedula = document.getElementById("cedula").value.trim();
+    if (!cedula) return alert("Ingrese una cédula");
 
-document.getElementById("resultado").classList.remove("oculto");
+    let formData = new FormData();
+    formData.append("cedula", cedula);
 
-let fechaInicio = new Date("2026-01-01");
-let montoTotal = 600;
-let numeroLetras = 6;
-let valorLetra = montoTotal / numeroLetras;
-let moraDiaria = 0.50;
+    fetch("buscar_estado.php", {
+        method: "POST",
+        body: formData
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            alert(data.error);
+            return;
+        }
 
-document.getElementById("fechaInicio").innerText = fechaInicio.toLocaleDateString();
-document.getElementById("montoTotal").innerText = montoTotal.toFixed(2);
-document.getElementById("numLetras").innerText = numeroLetras;
-document.getElementById("valorLetra").innerText = valorLetra.toFixed(2);
+        document.getElementById("resultado").classList.remove("oculto");
+        document.getElementById("cliente").value = data.cliente;
 
-let letrasPagadas = 2;
-let hoy = new Date();
-let vencidas = 0;
-let moraTotal = 0;
-let tabla = "";
+        // Configuración del crédito
+        let fechaInicio = new Date(data.fecha_inicio);
+        let montoTotal = parseFloat(data.monto);
+        let numeroLetras = parseInt(data.cuotas);
+        let valorLetra = montoTotal / numeroLetras;
+        let moraDiaria = parseFloat(data.mora_diaria);
+        let letrasPagadas = parseInt(data.pagadas);
+        let hoy = new Date();
+        
+        // Llenar cabecera
+        document.getElementById("fechaInicio").innerText = data.fecha_inicio;
+        document.getElementById("montoTotal").innerText = montoTotal.toFixed(2);
+        document.getElementById("numLetras").innerText = numeroLetras;
+        document.getElementById("valorLetra").innerText = valorLetra.toFixed(2);
 
-for(let i=1;i<=numeroLetras;i++){
+        let vencidas = 0;
+        let moraAcumulada = 0;
+        let tabla = "";
 
-let fechaVenc = new Date(fechaInicio);
-fechaVenc.setMonth(fechaInicio.getMonth()+(i-1));
+        for (let i = 1; i <= numeroLetras; i++) {
+            let fechaVenc = new Date(fechaInicio);
+            fechaVenc.setMonth(fechaInicio.getMonth() + i); // Cuota mensual
 
-let estado="";
-let diasMora=0;
-let clase="";
+            let estado = "";
+            let diasMora = 0;
+            let clase = "";
 
-if(i<=letrasPagadas){
-estado="Pagada";
-clase="verde";
-}else{
-if(fechaVenc<hoy){
-estado="Vencida";
-clase="rojo";
-vencidas++;
-diasMora=Math.floor((hoy-fechaVenc)/(1000*60*60*24));
-moraTotal+=diasMora*moraDiaria;
-}else{
-estado="Pendiente";
-clase="amarillo";
-}
-}
+            if (i <= letrasPagadas) {
+                estado = "Pagada";
+                clase = "verde";
+            } else {
+                if (fechaVenc < hoy) {
+                    estado = "Vencida";
+                    clase = "rojo";
+                    vencidas++;
+                    diasMora = Math.floor((hoy - fechaVenc) / (1000 * 60 * 60 * 24));
+                    moraAcumulada += diasMora * moraDiaria;
+                } else {
+                    estado = "Pendiente";
+                    clase = "amarillo";
+                }
+            }
 
-tabla+=`
-<tr>
-<td>${i}</td>
-<td>${fechaVenc.toLocaleDateString()}</td>
-<td class="${clase}">${estado}</td>
-<td>${diasMora}</td>
-</tr>
-`;
-}
+            tabla += `
+                <tr>
+                    <td>${i}</td>
+                    <td>${fechaVenc.toLocaleDateString()}</td>
+                    <td class="${clase}">${estado}</td>
+                    <td>${diasMora}</td>
+                </tr>`;
+        }
 
-document.getElementById("tablaLetras").innerHTML=tabla;
+        document.getElementById("tablaLetras").innerHTML = tabla;
+        let pendientes = numeroLetras - letrasPagadas;
+        let saldoCapital = pendientes * valorLetra;
 
-let pendientes=numeroLetras-letrasPagadas;
-let saldoCapital=pendientes*valorLetra;
-let totalPagar=saldoCapital+moraTotal;
-
-document.getElementById("pagadas").innerText=letrasPagadas;
-document.getElementById("pendientes").innerText=pendientes;
-document.getElementById("vencidas").innerText=vencidas;
-document.getElementById("moraTotal").innerText=moraTotal.toFixed(2);
-document.getElementById("totalPagar").innerText=totalPagar.toFixed(2);
+        document.getElementById("pagadas").innerText = letrasPagadas;
+        document.getElementById("pendientes").innerText = pendientes;
+        document.getElementById("vencidas").innerText = vencidas;
+        document.getElementById("moraTotal").innerText = moraAcumulada.toFixed(2);
+        document.getElementById("totalPagar").innerText = (saldoCapital + moraAcumulada).toFixed(2);
+    });
 }
 
 function limpiar(){

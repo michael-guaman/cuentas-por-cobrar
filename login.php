@@ -56,23 +56,34 @@ button{
 </div>
 
 <script>
-const USUARIO = "admin";
-const CLAVE = "1234";
-const ROL = "Administrador";
-
 function login(){
     let u = document.getElementById("usuario").value;
     let c = document.getElementById("clave").value;
     let msg = document.getElementById("mensaje");
 
-    if(u === USUARIO && c === CLAVE){
-        sessionStorage.setItem("logueado","true");
-        sessionStorage.setItem("usuario", u);
-        sessionStorage.setItem("rol", ROL);
-        window.location.href = "index.html";
-    }else{
-        msg.innerText = "❌ Usuario o contraseña incorrectos";
-    }
+    let fd = new FormData();
+    fd.append("usuario", u);
+    fd.append("clave", c);
+
+    // ESTA LÍNEA ES LA CLAVE: El nombre debe ser igual al archivo PHP
+    fetch("validar_login.php", {
+        method: "POST",
+        body: fd
+    })
+    .then(r => r.json())
+    .then(data => {
+        if(data.exito){
+            sessionStorage.setItem("logueado", "true");
+            sessionStorage.setItem("usuario", data.usuario);
+            sessionStorage.setItem("rol", data.rol);
+            window.location.href = "index.php"; // Asegúrate que sea .php
+        } else {
+            msg.innerText = "❌ Usuario o clave incorrectos";
+        }
+    })
+    .catch(error => {
+        msg.innerText = "❌ Error: El archivo validar_login.php no responde";
+    });
 }
 </script>
 
